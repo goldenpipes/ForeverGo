@@ -12,6 +12,10 @@ on:
         description: "wrapper-gamenative file on downloads.gamenative.app/graphics_driver/"
         default: "wrapper-gamenative-20261212.tzst"
         required: true
+      dxvk_hud:
+        description: "DXVK overlay: compiler (shader compiling only), or e.g. fps,frametimes,compiler,memory; empty for none"
+        default: "compiler"
+        required: false
       publish:
         description: "Publish as a release (the app offers it as an update)"
         type: boolean
@@ -117,7 +121,7 @@ jobs:
         run: |
           LABEL="${GITHUB_REPOSITORY_OWNER} Mali build #${{ github.run_number }} (${GITHUB_SHA::7})"
           ./gradlew --no-daemon -Pwgn -PwgnBuild=${{ github.run_number }} -PforeverGoRepo="$GITHUB_REPOSITORY" \
-            -PbuildLabel="$LABEL" ${CURSEFORGE_PROXY:+-PCURSEFORGE_PROXY="$CURSEFORGE_PROXY"} assembleModernRelease
+            -PbuildLabel="$LABEL" -PdxvkHud="${{ github.event.inputs.dxvk_hud }}" ${CURSEFORGE_PROXY:+-PCURSEFORGE_PROXY="$CURSEFORGE_PROXY"} assembleModernRelease
 
       - name: Remove signing material
         if: always()
@@ -146,6 +150,7 @@ jobs:
             echo "- Mali uses \`wrapper-gamenative\` ($WRAPPER) in place of the plain Wrapper."
             echo "- BCn textures are decoded on the GPU (compute), as in GameNative's default config."
             echo "- Installs as **ForeverGo WGN**, next to ForeverGo and ForeverGo Dev, with dev logs."
+            echo "- DXVK overlay: \`${{ github.event.inputs.dxvk_hud }}\`"
             echo "- Checks this fork for updates, and installs over the previous WGN build (same signing key)."
             echo
             echo "Set **Settings → Graphics → Graphics driver** to **This device's own driver**. PanVK can reboot the phone on Mali."
