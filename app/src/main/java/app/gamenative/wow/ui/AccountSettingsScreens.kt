@@ -583,6 +583,7 @@ private fun SettingsCategoryButton(label: String, selected: Boolean, dot: Boolea
 private fun AppSection(launcher: LauncherController) {
     FwSection(stringResource(R.string.fw_app)) {
         Text("ForeverGo v${BuildConfig.VERSION_NAME}", style = Fw.Text)
+        if (BuildConfig.BUILD_LABEL.isNotEmpty()) Text(BuildConfig.BUILD_LABEL, style = Fw.Secondary)
         val update = launcher.appUpdate
         if (update == null) {
             Text(

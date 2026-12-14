@@ -79,6 +79,9 @@ android {
         // next to both the normal app and ForeverGo Dev.
         val wgn = providers.gradleProperty("wgn").isPresent
         val dev = wgn || providers.gradleProperty("dev").isPresent
+        // Shown in Settings > App and in diagnostics, so a test build says whose it is and which build it is.
+        val buildLabel = providers.gradleProperty("buildLabel").orNull.orEmpty()
+        buildConfigField("String", "BUILD_LABEL", "\"${javaString(buildLabel)}\"")
         buildConfigField("boolean", "DEV", "$dev")
         // Package of the renamed app allowed to import these settings. -Pdev installs beside it.
         val newPackage = if (dev) "app.forevergo.dev" else "app.forevergo"
