@@ -1,0 +1,94 @@
+name: Test APK
+
+# Builds "ForeverGo WGN", the wrapper-gamenative Mali test build. Started by hand from the Actions tab.
+# It installs next to ForeverGo and ForeverGo Dev, and has the dev logs.
+on:
+  workflow_dispatch:
+    inputs:
+      wrapper:
+        description: "wrapper-gamenative file on downloads.gamenative.app/graphics_driver/"
+        default: "wrapper-gamenative-20261212.tzst"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the wrapper file exists
+        env:
+          WRAPPER: ${{ github.event.inputs.wrapper }}
+        run: |
+          case "$WRAPPER" in
+            wrapper-gamenative*.tzst|wrapper-gamenative*.tar.xz) ;;
+            *) echo "::error::'$WRAPPER' is not a wrapper-gamenative file name"; exit 1 ;;
+          esac
+          URL="https://downloads.gamenative.app/graphics_driver/$WRAPPER"
+          if ! curl -fsSIL -o /dev/null "$URL"; then
+            echo "::error::$URL was not found. Check the current name in GameNative's app/src/main/assets/graphics_driver_download.json"
+            exit 1
+          fi
+          # Point the manifest's wrapper-gamenative entry at the chosen file.
+          python3 - "$WRAPPER" <<'EOF'
+          import json, sys
+          path = "app/src/main/assets/graphics_driver_download.json"
+          data = json.load(open(path))
+          entry = next(c for c in data["components"] if c["id"] == "wrapper-gamenative")
+          entry["name"] = sys.argv[1]
+          entry["url"] = "https://downloads.gamenative.app/graphics_driver/" + sys.argv[1]
+          json.dump(data, open(path, "w"), indent=2)
+          print("wrapper-gamenative ->", entry["url"])
+          EOF
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install the NDK
+        run: |
+          NDK=$(sed -n 's/.*ndkVersion = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" > /dev/null
+
+      - name: Fetch runtime components
+        run: tools/fetch_components.sh
+
+      - name: Remove 32-bit Windows files from Proton
+        run: |
+          command -v zstd > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq zstd > /dev/null; }
+          python3 tools/trim_proton_i386.py app/src/main/assets/bundled_components/proton-11.0-90624-arm64ec.wcp
+
+      - name: Build the browser-login helper
+        if: hashFiles('tools/wow-session-bridge/build.sh') != ''
+        env:
+          LLVM_MINGW: llvm-mingw-20261104-ucrt-ubuntu-22.04-x86_64
+          LLVM_MINGW_SHA256: 919380403de87dca3c581c2053230cd298af5e891286628ba0613b7fed370926
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/llvm-mingw.tar.xz" \
+            "https://github.com/mstorsjo/llvm-mingw/releases/download/20261104/$LLVM_MINGW.tar.xz"
+          echo "$LLVM_MINGW_SHA256  $RUNNER_TEMP/llvm-mingw.tar.xz" | sha256sum -c -
+          tar -xJf "$RUNNER_TEMP/llvm-mingw.tar.xz" -C "$RUNNER_TEMP"
+          sh tools/wow-session-bridge/build.sh "$RUNNER_TEMP/$LLVM_MINGW/bin/aarch64-w64-mingw32-clang" \
+            app/src/main/assets/wow-session-bridge.exe
+
+      # No release key here: the build is signed with the runner's debug key. Uninstall the old WGN build
+      # before installing a newer one if Android refuses the update.
+      - name: Build
+        env:
+          CURSEFORGE_PROXY: ${{ vars.CURSEFORGE_PROXY }}
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          ./gradlew --no-daemon -Pwgn ${CURSEFORGE_PROXY:+-PCURSEFORGE_PROXY="$CURSEFORGE_PROXY"} assembleModernRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ForeverGo-WGN-test
+          path: app/build/outputs/apk/modern/release/*.apk
+          if-no-files-found: error
