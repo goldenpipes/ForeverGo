@@ -369,7 +369,8 @@ internal fun graphicsEnvironment(gpu: GpuProfile, manufacturer: String): String 
             if (manufacturer.equals("samsung", true)) append(" FD_DEV_FEATURES=enable_tp_ubwc_flag_hint=1")
         }
     }
-    return "$common$flags VKD3D_SHADER_MODEL=6_0 PULSE_LATENCY_MSEC=144"
+    val hud = BuildConfig.DXVK_HUD.takeIf { it.isNotEmpty() }?.let { " DXVK_HUD=$it" }.orEmpty()
+    return "$common$flags VKD3D_SHADER_MODEL=6_0 PULSE_LATENCY_MSEC=144$hud"
 }
 
 private fun containerConfig(gameRoot: File, product: WowProduct, gpu: GpuProfile, screenSize: String): JSONObject {
