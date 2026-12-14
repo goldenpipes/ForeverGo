@@ -89,7 +89,7 @@ jobs:
           CURSEFORGE_PROXY: ${{ vars.CURSEFORGE_PROXY }}
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
-          ./gradlew --no-daemon -Pwgn ${CURSEFORGE_PROXY:+-PCURSEFORGE_PROXY="$CURSEFORGE_PROXY"} assembleModernRelease
+          ./gradlew --no-daemon -Pwgn -PwgnBuild=${{ github.run_number }} ${CURSEFORGE_PROXY:+-PCURSEFORGE_PROXY="$CURSEFORGE_PROXY"} assembleModernRelease
 
       - uses: actions/upload-artifact@v4
         with:

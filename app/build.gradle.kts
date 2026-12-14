@@ -86,7 +86,9 @@ android {
         manifestPlaceholders["appLabel"] = if (wgn) "ForeverGo WGN" else if (dev) "ForeverGo Dev" else "@string/app_name"
         if (dev) {
             applicationIdSuffix = if (wgn) ".wgn" else ".dev"
-            versionNameSuffix = if (wgn) "-wgn" else "-dev"
+            // -PwgnBuild=N (the Test APK run number) shows which test build is installed, e.g. "-wgn.7".
+            val wgnBuild = providers.gradleProperty("wgnBuild").orNull
+            versionNameSuffix = if (wgn) "-wgn" + (wgnBuild?.let { ".$it" } ?: "") else "-dev"
         }
         val iconValue = if (dev) "@mipmap/ic_launcher_dev" else "@mipmap/ic_launcher"
         val iconRoundValue = if (dev) "@mipmap/ic_launcher_dev" else "@mipmap/ic_launcher_round"
