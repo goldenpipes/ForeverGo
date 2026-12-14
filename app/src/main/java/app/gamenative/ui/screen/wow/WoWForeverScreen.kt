@@ -178,9 +178,17 @@ internal data class GpuProfile(
     }
 }
 
+/**
+ * The Vulkan wrapper layer. Mali uses GameNative's wrapper-gamenative, which GameNative reworked for Mali, PowerVR
+ * and Xclipse (their #2262): with the plain wrapper, Mali-G715 crashes on the first frame with PanVK and stays black
+ * with the system driver. Adreno keeps the plain wrapper.
+ */
+internal fun graphicsWrapper(gpu: GpuProfile): String = if (gpu.isMali) "wrapper-gamenative" else "Wrapper"
+
 internal fun graphicsDriverConfig(gpu: GpuProfile): String =
     "version=${gpu.driver},adrenotoolsTurnip=1,resourceType=buffer,bcnEmulation=auto,quality=high" +
-        (if (gpu.isMali) ",mali=1,gpuName=Device" else "") +
+        // Mali decodes BCn textures on the GPU with compute shaders, as GameNative's default config does, not on the CPU.
+        (if (gpu.isMali) ",mali=1,gpuName=Device,bcnEmulationType=compute" else "") +
         (if (gpu.maxDeviceMemory > 0) ",maxDeviceMemory=${gpu.maxDeviceMemory}" else "")
 
 /**
@@ -377,7 +385,7 @@ private fun containerConfig(gameRoot: File, product: WowProduct, gpu: GpuProfile
         put("name", "WoW Forever")
         put("screenSize", screenSize)
         put("envVars", envVars)
-        put("graphicsDriver", "Wrapper")
+        put("graphicsDriver", graphicsWrapper(gpu))
         put("graphicsDriverVersion", gpu.driver)
         put("graphicsDriverConfig", graphicsDriverConfig(gpu))
         put("displayRenderer", "vulkan")

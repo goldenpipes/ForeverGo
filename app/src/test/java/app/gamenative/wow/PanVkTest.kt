@@ -3,6 +3,7 @@ package app.gamenative.wow
 import app.gamenative.ui.screen.wow.GpuProfile
 import app.gamenative.ui.screen.wow.graphicsDriverConfig
 import app.gamenative.ui.screen.wow.graphicsEnvironment
+import app.gamenative.ui.screen.wow.graphicsWrapper
 import com.winlator.core.KeyValueSet
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -81,6 +82,8 @@ class PanVkTest {
             assertTrue(config.getBoolean("mali", false))
             assertEquals("Device", config.get("gpuName"))
             assertEquals("auto", config.get("bcnEmulation"))
+            assertEquals("compute", config.get("bcnEmulationType"))
+            assertEquals("wrapper-gamenative", graphicsWrapper(profile))
             val env = graphicsEnvironment(profile, "samsung")
             assertFalse(env.contains("TU_DEBUG") || env.contains("FD_DEV_FEATURES") || env.contains("MESA_VK_WSI_PRESENT_MODE"))
             assertTrue(env.contains("MESA_SHADER_CACHE_DISABLE=false"))

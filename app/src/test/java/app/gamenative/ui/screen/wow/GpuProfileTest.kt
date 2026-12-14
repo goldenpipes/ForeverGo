@@ -37,6 +37,8 @@ class GpuProfileTest {
             "version=Turnip-WoW-26.3.2-kgsl,adrenotoolsTurnip=1,resourceType=buffer,bcnEmulation=auto,quality=high",
             graphicsDriverConfig(GpuProfile.ADRENO_740),
         )
+        assertEquals("Wrapper", graphicsWrapper(GpuProfile.ADRENO_740))
+        assertEquals("Wrapper", graphicsWrapper(GpuProfile.QUEST))
     }
 
     @Test
