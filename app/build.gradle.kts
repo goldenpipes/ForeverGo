@@ -75,15 +75,18 @@ android {
         val curseForgeProxy = apiKey("CURSEFORGE_PROXY").trim().trimEnd('/')
         buildConfigField("String", "CURSEFORGE_PROXY", "\"${javaString(curseForgeProxy)}\"")
         // -Pdev: the dev build, installed next to the normal app with its own package and logcat logging.
-        val dev = providers.gradleProperty("dev").isPresent
+        // -Pwgn: the wrapper-gamenative Mali test build. It has the dev logs but its own package, so it installs
+        // next to both the normal app and ForeverGo Dev.
+        val wgn = providers.gradleProperty("wgn").isPresent
+        val dev = wgn || providers.gradleProperty("dev").isPresent
         buildConfigField("boolean", "DEV", "$dev")
         // Package of the renamed app allowed to import these settings. -Pdev installs beside it.
         val newPackage = if (dev) "app.forevergo.dev" else "app.forevergo"
         buildConfigField("String", "NEW_PACKAGE", "\"${javaString(newPackage)}\"")
-        manifestPlaceholders["appLabel"] = if (dev) "ForeverGo Dev" else "@string/app_name"
+        manifestPlaceholders["appLabel"] = if (wgn) "ForeverGo WGN" else if (dev) "ForeverGo Dev" else "@string/app_name"
         if (dev) {
-            applicationIdSuffix = ".dev"
-            versionNameSuffix = "-dev"
+            applicationIdSuffix = if (wgn) ".wgn" else ".dev"
+            versionNameSuffix = if (wgn) "-wgn" else "-dev"
         }
         val iconValue = if (dev) "@mipmap/ic_launcher_dev" else "@mipmap/ic_launcher"
         val iconRoundValue = if (dev) "@mipmap/ic_launcher_dev" else "@mipmap/ic_launcher_round"

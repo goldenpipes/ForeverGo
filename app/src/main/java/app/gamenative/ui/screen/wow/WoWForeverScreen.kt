@@ -377,7 +377,8 @@ private fun containerConfig(gameRoot: File, product: WowProduct, gpu: GpuProfile
         put("name", "WoW Forever")
         put("screenSize", screenSize)
         put("envVars", envVars)
-        put("graphicsDriver", "Wrapper")
+        // Mali: GameNative's own wrapper, which carries the Mali rendering and BCn texture fixes. Adreno is unchanged.
+        put("graphicsDriver", if (gpu.isMali) "wrapper-gamenative" else "Wrapper")
         put("graphicsDriverVersion", gpu.driver)
         put("graphicsDriverConfig", graphicsDriverConfig(gpu))
         put("displayRenderer", "vulkan")
