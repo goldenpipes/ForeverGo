@@ -180,7 +180,9 @@ internal data class GpuProfile(
 
 internal fun graphicsDriverConfig(gpu: GpuProfile): String =
     "version=${gpu.driver},adrenotoolsTurnip=1,resourceType=buffer,bcnEmulation=auto,quality=high" +
-        (if (gpu.isMali) ",mali=1,gpuName=Device" else "") +
+        // Mali: decode BCn textures on the GPU with compute shaders, as GameNative's default config does,
+        // instead of on the CPU.
+        (if (gpu.isMali) ",mali=1,gpuName=Device,bcnEmulationType=compute" else "") +
         (if (gpu.maxDeviceMemory > 0) ",maxDeviceMemory=${gpu.maxDeviceMemory}" else "")
 
 /**
