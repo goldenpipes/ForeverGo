@@ -9,9 +9,13 @@ on:
         description: "wrapper-gamenative file on downloads.gamenative.app/graphics_driver/"
         default: "wrapper-gamenative-20261212.tzst"
         required: true
+      prerelease:
+        description: "Also publish the APK as a GitHub pre-release"
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -92,3 +96,26 @@ jobs:
           name: ForeverGo-WGN-test
           path: app/build/outputs/apk/modern/release/*.apk
           if-no-files-found: error
+
+      - name: Publish a pre-release
+        if: github.event.inputs.prerelease == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WRAPPER: ${{ github.event.inputs.wrapper }}
+        run: |
+          TAG="wgn-test-${{ github.run_number }}"
+          APK="$RUNNER_TEMP/ForeverGo-WGN-$TAG.apk"
+          cp "$(ls app/build/outputs/apk/modern/release/*.apk | head -1)" "$APK"
+          {
+            echo "ForeverGo WGN test build for Mali GPUs, from \`${{ github.ref_name }}\` (${GITHUB_SHA::7})."
+            echo
+            echo "- Mali uses \`wrapper-gamenative\` ($WRAPPER) in place of the plain Wrapper."
+            echo "- BCn textures are decoded on the GPU (compute), as in GameNative's default config."
+            echo "- Installs as **ForeverGo WGN**, next to ForeverGo and ForeverGo Dev, with dev logs."
+            echo
+            echo "Set **Settings → Graphics → Graphics driver** to **This device's own driver**. PanVK can reboot the phone on Mali."
+            echo
+            echo "Signed with a temporary key: uninstall the previous WGN build if Android refuses the update."
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --prerelease --title "ForeverGo WGN test ${{ github.run_number }}" --notes-file "$RUNNER_TEMP/notes.md"
