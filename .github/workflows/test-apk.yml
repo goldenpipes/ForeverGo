@@ -16,6 +16,11 @@ on:
         description: "DXVK overlay: compiler (shader compiling only), or e.g. fps,frametimes,compiler,memory; empty for none"
         default: "compiler"
         required: false
+      texture_quality:
+        description: "Texture conversion quality: high (sharper, 4x4) or low (cheaper, 8x8)"
+        type: choice
+        options: [high, low]
+        default: high
       publish:
         description: "Publish as a release (the app offers it as an update)"
         type: boolean
@@ -121,7 +126,7 @@ jobs:
         run: |
           LABEL="${GITHUB_REPOSITORY_OWNER} Mali build #${{ github.run_number }} (${GITHUB_SHA::7})"
           ./gradlew --no-daemon -Pwgn -PwgnBuild=${{ github.run_number }} -PforeverGoRepo="$GITHUB_REPOSITORY" \
-            -PbuildLabel="$LABEL" -PdxvkHud="${{ github.event.inputs.dxvk_hud }}" ${CURSEFORGE_PROXY:+-PCURSEFORGE_PROXY="$CURSEFORGE_PROXY"} assembleModernRelease
+            -PbuildLabel="$LABEL" -PdxvkHud="${{ github.event.inputs.dxvk_hud }}" -PtextureQuality="${{ github.event.inputs.texture_quality }}" ${CURSEFORGE_PROXY:+-PCURSEFORGE_PROXY="$CURSEFORGE_PROXY"} assembleModernRelease
 
       - name: Remove signing material
         if: always()
@@ -150,6 +155,7 @@ jobs:
             echo "- Mali uses \`wrapper-gamenative\` ($WRAPPER) in place of the plain Wrapper."
             echo "- BCn textures are decoded on the GPU (compute), as in GameNative's default config."
             echo "- Installs as **ForeverGo WGN**, next to ForeverGo and ForeverGo Dev, with dev logs."
+            echo "- Texture quality: ${{ github.event.inputs.texture_quality }}"
             echo "- DXVK overlay: \`${{ github.event.inputs.dxvk_hud }}\`"
             echo "- Checks this fork for updates, and installs over the previous WGN build (same signing key)."
             echo
