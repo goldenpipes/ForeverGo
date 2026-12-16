@@ -4,13 +4,13 @@
 
 # ForeverGo
 
-**World of Warcraft: Forever on Snapdragon Android phones, with a touch UI.**
+**World of Warcraft: Forever with touch controls on Android.**
 
 [![release](https://img.shields.io/github/v/release/racha/ForeverGo?label=release&color=b08850)](https://github.com/racha/ForeverGo/releases/latest) [![downloads](https://img.shields.io/github/downloads/racha/ForeverGo/total?label=downloads&color=1689b0)](https://github.com/racha/ForeverGo/releases) [![license](https://img.shields.io/github/license/racha/ForeverGo?label=license&color=555)](LICENSE) [![Discord](https://img.shields.io/discord/1581989614388772996?label=Discord&logo=discord&logoColor=white&color=5865F2)](https://discord.gg/dxD5qAEGK)
 
 <img src=".github/readme/home.jpg" alt="ForeverGo in Silverpine Forest: unit frames, quests, minimap, move stick and spell wheel" width="900">
 
-[Website](https://racha.github.io/ForeverGo) · [Download](https://github.com/racha/ForeverGo/releases/latest) · [License: GPL-3.0](LICENSE)
+[Website](https://racha.github.io/ForeverGo) · [Test your device](https://racha.github.io/ForeverGo/testing.html) · [Download](https://github.com/racha/ForeverGo/releases/latest) · [License: GPL-3.0](LICENSE)
 
 </div>
 
@@ -18,7 +18,7 @@
 
 ForeverGo installs WoW Forever from Blizzard's servers, signs you in and runs the game on your phone. A bundled addon adds touch controls: a move stick, a spellwheel and an Edit Mode for the HUD. Plug in a controller and the touch UI steps aside.
 
-The game runs as Blizzard's own Windows ARM64 client under Wine, with DXVK and a Turnip Vulkan driver for Adreno GPUs.
+The game runs as Blizzard's own Windows ARM64 client under Wine with DXVK. Adreno GPUs use a Turnip driver or the phone's own. [Arm Mali and Immortalis](MALI.md), Xclipse and PowerVR support is experimental.
 
 ## Install
 
@@ -27,9 +27,15 @@ The game runs as Blizzard's own Windows ARM64 client under Wine, with DXVK and a
 3. Open the APK on your phone and allow installs from your browser or file manager.
 
 > [!IMPORTANT]
-> ForeverGo is signed with a new key. If you have an older build (WoW Foreverywhere or an earlier ForeverGo test build), uninstall it once before installing. Your game files and addons stay on your storage.
+> ForeverGo is signed with a new key. An older build such as WoW Foreverywhere may have a different signature. If Android refuses an update, back up your settings and game data and ask in Discord before removing anything. Device testers can build ForeverGo Dev alongside the play app.
 
 Setup guide: [racha.github.io/ForeverGo](https://racha.github.io/ForeverGo).
+
+## Help test a device
+
+[Phone checklist and report template](CONTRIBUTING.md) · [Website guide](https://racha.github.io/ForeverGo/testing.html) · [Brief for ChatGPT, Codex or Claude Code](https://raw.githubusercontent.com/racha/ForeverGo/main/DEVICE-AGENT.md)
+
+Help us get ForeverGo running on more Android phones and tablets. Tell us where the game stops or which settings got you into the world. Already playing? [Compare two graphics drivers](CONTRIBUTING.md#compare-graphics-drivers) on the same route and share your FPS, heat and any glitches in [Discord](https://discord.gg/dxD5qAEGK). You can do it all on your phone.
 
 ## Community
 
@@ -41,7 +47,7 @@ Share feature suggestions and device compatibility reports there, too. For confi
 
 | | |
 | :--- | :--- |
-| **Chip** | Snapdragon with an Adreno 7xx or 8xx GPU. MediaTek, Kirin, Samsung Exynos (e.g. Galaxy S25 FE) and other non-Adreno GPUs are not supported |
+| **Chip** | Snapdragon with an Adreno 7xx or 8xx GPU. Other GPUs, such as [Arm Mali](MALI.md), Samsung Xclipse and PowerVR, are experimental and may not run the game |
 | **Android** | Android 10 or newer, 64-bit |
 | **Storage** | About 80 GB free for the game, plus about 4 GB for the app |
 | **Account** | A Battle.net account with WoW Forever |
@@ -50,12 +56,13 @@ Tested on a Galaxy S26 Ultra. If you try another device, share your phone model 
 
 ## Building from source
 
-Requirements: JDK 17 or 21 and the Android SDK.
+Follow the [Dev build and test instructions](DEVICE-AGENT.md#build-forevergo-dev) for the SDK, verified runtime downloads, ARM64 session helper, automated tests and safe installation. Then run the Dev build.
 
 ```bash
-tools/fetch_components.sh
-./gradlew assembleModernRelease
+./gradlew --no-daemon --no-watch-fs -Pdev :app:assembleModernDebug
 ```
+
+Check the exact Dev package before every install. Debug alone can target the play app. [How to contribute a fix](CONTRIBUTING.md#contribute-a-fix).
 
 ## Credits
 
