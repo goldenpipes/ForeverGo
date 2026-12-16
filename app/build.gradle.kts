@@ -82,12 +82,6 @@ android {
         // Shown in Settings > App and in diagnostics, so a test build says whose it is and which build it is.
         val buildLabel = providers.gradleProperty("buildLabel").orNull.orEmpty()
         buildConfigField("String", "BUILD_LABEL", "\"${javaString(buildLabel)}\"")
-        // -PdxvkHud=compiler,fps,...: DXVK's on-screen overlay in test builds ("compiler" shows while shaders compile).
-        val dxvkHud = providers.gradleProperty("dxvkHud").orNull.orEmpty().filter { it.isLetterOrDigit() || it in ",=." }
-        buildConfigField("String", "DXVK_HUD", "\"${javaString(dxvkHud)}\"")
-        // -PtextureQuality=low|high: the wrapper's texture conversion quality (high: 4x4 ASTC, low: 8x8, cheaper to encode).
-        val textureQuality = providers.gradleProperty("textureQuality").orNull?.lowercase()?.takeIf { it == "low" || it == "high" } ?: "high"
-        buildConfigField("String", "TEXTURE_QUALITY", "\"$textureQuality\"")
         buildConfigField("boolean", "DEV", "$dev")
         // Package of the renamed app allowed to import these settings. -Pdev installs beside it.
         val newPackage = if (dev) "app.forevergo.dev" else "app.forevergo"
