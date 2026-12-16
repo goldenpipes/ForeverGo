@@ -107,7 +107,7 @@ object DebugReport {
         val extra = mapOf("uiMode" to TouchSettings.uiMode(context).key, "stickDeadzone" to TouchSettings.stickDeadzone(context), "session" to TouchSession.mode)
         val beaconAge = TouchSession.beaconAt.takeIf { it > 0 }?.let { SystemClock.uptimeMillis() - it }
         val details = diagnosticsText(
-            "ForeverGo ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+            "ForeverGo ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})" + BuildConfig.BUILD_LABEL.takeIf { it.isNotEmpty() }?.let { " · $it" }.orEmpty(),
             "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
             touch + extra, InputRouting.recent(), TouchSession.beacon?.bits, beaconAge,
         )
@@ -179,6 +179,7 @@ object DebugReport {
 
     private fun summaryText(summary: List<String>) = buildString {
         appendLine("ForeverGo ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+        if (BuildConfig.BUILD_LABEL.isNotEmpty()) appendLine("Build: ${BuildConfig.BUILD_LABEL}")
         appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE}), Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
         val soc = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) "${Build.SOC_MANUFACTURER} ${Build.SOC_MODEL}" else "unknown"
         appendLine("Chip: $soc, hardware ${Build.HARDWARE}")

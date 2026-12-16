@@ -244,7 +244,7 @@ internal fun graphicsDriverConfig(
 ): String {
     val memory = options[GraphicsOption.MEMORY]?.toIntOrNull()?.let { if (gpu.maxDeviceMemory > 0) minOf(it, gpu.maxDeviceMemory) else it }
         ?: gpu.maxDeviceMemory
-    return "version=${gpu.driver},adrenotoolsTurnip=1,resourceType=buffer,bcnEmulation=${options[GraphicsOption.BCN] ?: "auto"},quality=high" +
+    return "version=${gpu.driver},adrenotoolsTurnip=1,resourceType=buffer,bcnEmulation=${options[GraphicsOption.BCN] ?: "auto"},quality=${BuildConfig.TEXTURE_QUALITY}" +
         (if (resolveWrapper(gpu, wrapper) == GAMENATIVE_WRAPPER) {
             // The renderer applies the vendor exclusions before enabling the external compute layer.
             ",bcnEmulationType=compute,bcnEmulationCache=${if (options[GraphicsOption.TEXTURE_CACHE] == "off") 0 else 1},gpuName=Device"
@@ -481,8 +481,9 @@ internal fun graphicsEnvironment(
             if (debug.isNotEmpty()) append(" TU_DEBUG=${debug.joinToString(",")}")
             if (manufacturer.equals("samsung", true) && options[GraphicsOption.UBWC] != "off") append(" FD_DEV_FEATURES=enable_tp_ubwc_flag_hint=1")
         }
-        // Only DXVK's "compiling shaders" note. The app has its own FPS display.
-        if (options[GraphicsOption.SHADER_HUD] == "on") append(" DXVK_HUD=compiler")
+        // A test build's own overlay wins. The option is only DXVK's "compiling shaders" note; the app has its own FPS display.
+        if (BuildConfig.DXVK_HUD.isNotEmpty()) append(" DXVK_HUD=${BuildConfig.DXVK_HUD}")
+        else if (options[GraphicsOption.SHADER_HUD] == "on") append(" DXVK_HUD=compiler")
     }
     return "$common$flags VKD3D_SHADER_MODEL=6_0 PULSE_LATENCY_MSEC=144"
 }
