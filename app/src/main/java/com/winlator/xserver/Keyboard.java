@@ -112,12 +112,22 @@ public class Keyboard {
     }
 
     /**
+     * Whether a device is plugged in or paired rather than built in. scrcpy's mouse and keyboard count too: they are
+     * a PC's real ones, but Android lists them as built in because they come in over a virtual bus.
+     */
+    public static boolean isExternalDevice(InputDevice device) {
+        if (device == null) return false;
+        return android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q || device.isExternal() ||
+                "scrcpy".equals(device.getName());
+    }
+
+    /**
      * An external device that sends keys but isn't a full keyboard, such as the number pad on the side of an MMO
      * mouse (#99). Android reports those as non-alphabetic keyboards, which isKeyboardDevice leaves out.
      */
     public static boolean isExternalKeySource(InputDevice device) {
         if (device == null || device.isVirtual() || !device.supportsSource(InputDevice.SOURCE_KEYBOARD)) return false;
-        return android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q || device.isExternal();
+        return isExternalDevice(device);
     }
 
     public boolean onVirtualKeyEvent(KeyEvent event) {
