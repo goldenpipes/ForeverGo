@@ -12,6 +12,10 @@ on:
         description: "Publish as a release (the app offers it as an update)"
         type: boolean
         default: true
+      prerelease:
+        description: "As a pre-release (the app does not offer it as an update)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -54,7 +58,7 @@ jobs:
       - name: Remove 32-bit Windows files from Proton
         run: |
           command -v zstd > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq zstd > /dev/null; }
-          python3 tools/trim_proton_i386.py app/src/main/assets/bundled_components/proton-11.0-90624-arm64ec.wcp
+          python3 tools/trim_proton_i386.py app/src/main/assets/bundled_components/proton-11.0-3-arm64ec.wcp
 
       - name: Build the browser-login helper
         if: hashFiles('tools/wow-session-bridge/build.sh') != ''
@@ -105,6 +109,7 @@ jobs:
         if: github.event.inputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ github.event.inputs.prerelease }}
         run: |
           BASE=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
           TAG="v$BASE-$VERSION_SUFFIX"
@@ -120,5 +125,7 @@ jobs:
             echo
             echo "Leave **Settings → Graphics** on **Automatic**. PanVK can reboot the phone on Mali."
           } > "$RUNNER_TEMP/notes.md"
-          gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+          KIND=--latest
+          if [ "$PRERELEASE" = true ]; then KIND=--prerelease; fi
+          gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" "$KIND" \
             --title "ForeverGo WGN build #${{ github.run_number }}" --notes-file "$RUNNER_TEMP/notes.md"
