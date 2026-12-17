@@ -1,6 +1,7 @@
 package com.winlator.xserver;
 
 import com.winlator.xserver.events.Event;
+import com.winlator.xserver.events.MotionNotify;
 
 import java.io.IOException;
 
@@ -22,6 +23,8 @@ public class EventListener {
     }
 
     public void sendEvent(Event event) {
+        // A game that stopped reading (closing, loading) would block the UI thread here. The next motion has the position.
+        if (event instanceof MotionNotify && !client.getOutputStream().clientSocket.isWritable()) return;
         try {
             event.send(client.getSequenceNumber(), client.getOutputStream());
         }

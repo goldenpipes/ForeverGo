@@ -442,6 +442,8 @@ public class XInput2Extension implements Extension {
         for (Selection sel : selections) {
             if (!matchesSelection(sel, deviceId)) continue;
             if (!sel.mask.isSet(XI_RawMotion_MASK)) continue;
+            // As for MotionNotify: never block the UI thread on a game that isn't reading.
+            if (!sel.client.getOutputStream().clientSocket.isWritable()) continue;
 
             try {
                 sendXIRawMotionToClient(sel.client, deviceId, deltaX, deltaY);

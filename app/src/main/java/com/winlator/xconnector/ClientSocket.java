@@ -1,5 +1,11 @@
 package com.winlator.xconnector;
 
+import android.os.ParcelFileDescriptor;
+import android.system.ErrnoException;
+import android.system.Os;
+import android.system.OsConstants;
+import android.system.StructPollfd;
+
 import androidx.annotation.Keep;
 
 import java.io.IOException;
@@ -50,6 +56,23 @@ public class ClientSocket {
             data.position(bytesWritten);
         }
         else throw new IOException("Failed to write data.");
+    }
+
+    /**
+     * Whether the kernel takes more data now. False once about a quarter of the send buffer is unread (Linux's rule for
+     * POLLOUT on unix sockets), so events that must not be lost still fit. A socket in error answers true: write() reports it.
+     */
+    public boolean isWritable() {
+        // A short-lived duplicate: the int fd has no FileDescriptor, and a kept one would hold the connection open.
+        try (ParcelFileDescriptor pfd = ParcelFileDescriptor.fromFd(fd)) {
+            StructPollfd poll = new StructPollfd();
+            poll.fd = pfd.getFileDescriptor();
+            poll.events = (short)OsConstants.POLLOUT;
+            return Os.poll(new StructPollfd[]{poll}, 0) != 0;
+        }
+        catch (IOException | ErrnoException e) {
+            return true;
+        }
     }
 
     public int recvAncillaryMsg(ByteBuffer data) throws IOException {
