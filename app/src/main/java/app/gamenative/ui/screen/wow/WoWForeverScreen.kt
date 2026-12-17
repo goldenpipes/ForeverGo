@@ -467,7 +467,7 @@ internal fun graphicsEnvironment(
 ): String {
     val noShaderCache = options[GraphicsOption.SHADER_CACHE] == "off"
     val common = "WRAPPER_MAX_IMAGE_COUNT=0 ZINK_DESCRIPTORS=lazy ZINK_DEBUG=compact,deck_emu " +
-        "MESA_SHADER_CACHE_DISABLE=${noShaderCache && kind != DriverKind.OTHER} MESA_SHADER_CACHE_MAX_SIZE=512MB mesa_glthread=true WINEESYNC=0"
+        "MESA_SHADER_CACHE_DISABLE=${noShaderCache && kind != DriverKind.OTHER} MESA_SHADER_CACHE_MAX_SIZE=512MB mesa_glthread=true WINEESYNC=1"
     val flags = buildString {
         if (!gpu.isMali) append(" MESA_VK_WSI_PRESENT_MODE=mailbox")
         // GameNative's wrapper then shows DXVK Imagination's driver ID, which turns on its tiler path. Standard was never run with it.
